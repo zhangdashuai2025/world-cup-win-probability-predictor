@@ -54,6 +54,34 @@ English: Clone the repository and install the Python dependencies.
 中文：克隆仓库后安装 Python 依赖。
 ```
 
+## English quick start
+
+1. Prepare three local inputs:
+   - historical World Cup results,
+   - global international match results for Elo calculation,
+   - manual odds snapshots from a legal odds source.
+2. Run the import script to separate settled matches from future fixtures.
+3. Run the Elo calculator to create pre-match and current ratings.
+4. Run the scoring model to create win/draw/loss and exact-score probabilities.
+5. Run validation and risk evaluation before treating any output as paper-trade eligible.
+6. Review the settlement workbook in `reports/` to see how prior predictions were evaluated.
+
+Important: this is not a betting bot. It is a research and paper-trading tool. If the model, odds, or validation gates are incomplete, the correct decision is `SKIP`.
+
+## 中文快速开始
+
+1. 准备三类本地输入：
+   - 世界杯历史赛果；
+   - 用于计算 Elo 的全球国家队比赛结果；
+   - 来自合法赔率来源的手动赔率快照。
+2. 运行导入脚本，把已赛比赛和未来赛程分开。
+3. 运行 Elo 计算器，生成赛前 Elo 和当前 Elo。
+4. 运行比分模型，生成胜平负概率和精确比分概率。
+5. 在输出任何纸面模拟仓位前，先运行验证和风控评估。
+6. 查看 `reports/` 里的复盘 Excel，了解之前的预测如何判定成功或失败。
+
+重要：这不是自动下注机器人，而是研究和纸面模拟工具。如果模型、赔率或验证门槛不完整，正确结果就是 `SKIP`。
+
 ## Data inputs / 数据输入
 
 | Input | English | 中文 |
@@ -139,4 +167,3 @@ English: The risk manager checks edge, Kelly sizing, exposure caps, and skip rea
 English: This repository is for research, education, and paper-trading only. A positive expected value is not a promise of profit. Always obey local laws and never risk money you cannot afford to lose.
 
 中文：本仓库仅用于研究、教育和纸面模拟。正期望不等于保证盈利。请遵守当地法律，不要投入无法承受损失的资金。
-

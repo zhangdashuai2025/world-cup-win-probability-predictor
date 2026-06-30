@@ -10,6 +10,8 @@ venv/
 /outputs/
 *.xlsx
 *.xls
+!reports/*.xlsx
+!reports/*.xls
 *.zip
 
 # Local web/cache/temp files
@@ -23,4 +25,3 @@ _tmp*
 *token*
 *api_key*
 *apikey*
-
