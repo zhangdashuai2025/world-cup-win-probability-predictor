@@ -1,0 +1,15 @@
+{
+  "total_capital": 100000,
+  "risk_pool": 10000,
+  "daily_risk_used": 0,
+  "tournament_loss": 0,
+  "model_probability": 0.56,
+  "candidate": "Home",
+  "min_edge": 0.05,
+  "data_quality": "high",
+  "market": [
+    {"name": "Home", "odds": 2.1},
+    {"name": "Draw", "odds": 3.4},
+    {"name": "Away", "odds": 3.8}
+  ]
+}

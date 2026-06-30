@@ -1,0 +1,12 @@
+{
+  "total_capital": 100000,
+  "risk_pool": 10000,
+  "model_probability": 0.56,
+  "candidate": "Home",
+  "data_quality": "low",
+  "market": [
+    {"name": "Home", "odds": 2.1},
+    {"name": "Draw", "odds": 3.4},
+    {"name": "Away", "odds": 3.8}
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "世界杯风险经理"
+  short_description: "世界杯概率交易的模拟与风险控制工具"
+  default_prompt: "Use $world-cup-risk-manager to evaluate a World Cup market and return a simulation-only risk report."

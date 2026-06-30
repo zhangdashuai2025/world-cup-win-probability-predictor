@@ -1,0 +1,26 @@
+# Python / Node caches
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+venv/
+
+# Generated local data and reports outside curated examples
+/data/
+/outputs/
+*.xlsx
+*.xls
+*.zip
+
+# Local web/cache/temp files
+_tmp*
+*.log
+
+# Secrets
+.env
+.env.*
+*secret*
+*token*
+*api_key*
+*apikey*
+
