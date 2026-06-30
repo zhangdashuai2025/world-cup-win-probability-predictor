@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Import Football-Data World Cup XLSX odds into an auditable CSV."""
+"""Import Football-Data World Cup XLSX odds into an auditable CSV.
+
+The Football-Data World Cup workbook exposes historical 1X2 odds columns such
+as H-Avg/D-Avg/A-Avg, H-Max/D-Max/A-Max, and selected bookmaker prices. Some
+Football-Data league files also expose explicit closing columns (for example
+AvgCH/AvgCD/AvgCA or MaxCH/MaxCD/MaxCA). This importer captures those fields
+when present and otherwise marks closing odds as unavailable instead of
+silently treating average odds as exact closing odds.
+"""
 
 from __future__ import annotations
 
@@ -24,6 +32,19 @@ def f(value):
         return float(value)
     except (TypeError, ValueError):
         return ""
+
+
+def pick(values, idx: dict[str, int], names: list[str]):
+    for name in names:
+        if name in idx:
+            return f(values[idx[name]])
+    return ""
+
+
+def get(values, idx: dict[str, int], name: str):
+    if name in idx:
+        return values[idx[name]]
+    return ""
 
 
 def main() -> int:
@@ -51,12 +72,19 @@ def main() -> int:
                 continue
             hg = values[idx.get("HGFT", idx.get("HG", -1))] if idx.get("HGFT", idx.get("HG", -1)) >= 0 else ""
             ag = values[idx.get("AGFT", idx.get("AG", -1))] if idx.get("AGFT", idx.get("AG", -1)) >= 0 else ""
-            avg_h = f(values[idx["H-Avg"]]) if "H-Avg" in idx else f(values[idx.get("H_Avg", -1)])
-            avg_d = f(values[idx["D-Avg"]]) if "D-Avg" in idx else f(values[idx.get("D_Avg", -1)])
-            avg_a = f(values[idx["A-Avg"]]) if "A-Avg" in idx else f(values[idx.get("A_Avg", -1)])
+            avg_h = pick(values, idx, ["H-Avg", "H_Avg", "AvgH", "B365H"])
+            avg_d = pick(values, idx, ["D-Avg", "D_Avg", "AvgD", "B365D"])
+            avg_a = pick(values, idx, ["A-Avg", "A_Avg", "AvgA", "B365A"])
             if not (avg_h and avg_d and avg_a):
                 continue
             competition = values[idx["Competition"]] if "Competition" in idx else sheet
+            close_avg_h = pick(values, idx, ["AvgCH", "H-Close-Avg", "H_Close_Avg", "H-Closing-Avg"])
+            close_avg_d = pick(values, idx, ["AvgCD", "D-Close-Avg", "D_Close_Avg", "D-Closing-Avg"])
+            close_avg_a = pick(values, idx, ["AvgCA", "A-Close-Avg", "A_Close_Avg", "A-Closing-Avg"])
+            close_max_h = pick(values, idx, ["MaxCH", "H-Close-Max", "H_Close_Max", "H-Closing-Max"])
+            close_max_d = pick(values, idx, ["MaxCD", "D-Close-Max", "D_Close_Max", "D-Closing-Max"])
+            close_max_a = pick(values, idx, ["MaxCA", "A-Close-Max", "A_Close_Max", "A-Closing-Max"])
+            closing_available = bool(close_avg_h and close_avg_d and close_avg_a)
             rows.append({
                 "competition": competition,
                 "sheet": sheet,
@@ -68,12 +96,25 @@ def main() -> int:
                 "avg_home_odds": avg_h,
                 "avg_draw_odds": avg_d,
                 "avg_away_odds": avg_a,
-                "max_home_odds": f(values[idx["H-Max"]]) if "H-Max" in idx else "",
-                "max_draw_odds": f(values[idx["D-Max"]]) if "D-Max" in idx else "",
-                "max_away_odds": f(values[idx["A-Max"]]) if "A-Max" in idx else "",
-                "bet365_home_odds": f(values[idx["bet365-H"]]) if "bet365-H" in idx else "",
-                "bet365_draw_odds": f(values[idx["bet365-D"]]) if "bet365-D" in idx else "",
-                "bet365_away_odds": f(values[idx["bet365-A"]]) if "bet365-A" in idx else "",
+                "max_home_odds": pick(values, idx, ["H-Max", "H_Max", "MaxH"]),
+                "max_draw_odds": pick(values, idx, ["D-Max", "D_Max", "MaxD"]),
+                "max_away_odds": pick(values, idx, ["A-Max", "A_Max", "MaxA"]),
+                "closing_available": "true" if closing_available else "false",
+                "close_avg_home_odds": close_avg_h,
+                "close_avg_draw_odds": close_avg_d,
+                "close_avg_away_odds": close_avg_a,
+                "close_max_home_odds": close_max_h,
+                "close_max_draw_odds": close_max_d,
+                "close_max_away_odds": close_max_a,
+                "bet365_home_odds": pick(values, idx, ["bet365-H", "B365H"]),
+                "bet365_draw_odds": pick(values, idx, ["bet365-D", "B365D"]),
+                "bet365_away_odds": pick(values, idx, ["bet365-A", "B365A"]),
+                "pinnacle_home_odds": pick(values, idx, ["Pinny-H", "PSH", "PH"]),
+                "pinnacle_draw_odds": pick(values, idx, ["Pinny-D", "PSD", "PD"]),
+                "pinnacle_away_odds": pick(values, idx, ["Pinny-A", "PSA", "PA"]),
+                "betfair_exchange_home_odds": pick(values, idx, ["Betfair_Exch-H"]),
+                "betfair_exchange_draw_odds": pick(values, idx, ["Betfair_Exch-D"]),
+                "betfair_exchange_away_odds": pick(values, idx, ["Betfair_Exch-A"]),
                 "source": "football-data.co.uk",
                 "source_url": args.source_url,
                 "source_file": str(args.input.name),
@@ -86,7 +127,12 @@ def main() -> int:
         "competition", "sheet", "date", "home_team", "away_team", "home_goals", "away_goals",
         "avg_home_odds", "avg_draw_odds", "avg_away_odds",
         "max_home_odds", "max_draw_odds", "max_away_odds",
+        "closing_available",
+        "close_avg_home_odds", "close_avg_draw_odds", "close_avg_away_odds",
+        "close_max_home_odds", "close_max_draw_odds", "close_max_away_odds",
         "bet365_home_odds", "bet365_draw_odds", "bet365_away_odds",
+        "pinnacle_home_odds", "pinnacle_draw_odds", "pinnacle_away_odds",
+        "betfair_exchange_home_odds", "betfair_exchange_draw_odds", "betfair_exchange_away_odds",
         "source", "source_url", "source_file", "source_sheet", "source_row",
     ]
     with args.output.open("w", encoding="utf-8", newline="") as out:

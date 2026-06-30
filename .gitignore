@@ -12,6 +12,8 @@ venv/
 *.xls
 !reports/*.xlsx
 !reports/*.xls
+~$*.xlsx
+~$*.xls
 *.zip
 
 # Local web/cache/temp files
